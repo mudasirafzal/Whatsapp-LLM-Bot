@@ -1,0 +1,67 @@
+{
+  "name": "awayline",
+  "version": "1.0.0",
+  "description": "AwayLine — personal WhatsApp auto-reply with per-chat toggles and LLM context",
+  "main": "electron/main.js",
+  "type": "module",
+  "scripts": {
+    "start": "ELECTRON_RUN_AS_NODE=1 electron src/index.js",
+    "dev": "ELECTRON_RUN_AS_NODE=1 electron --watch src/index.js",
+    "rebuild:electron": "electron-builder install-app-deps",
+    "predesktop": "npm run rebuild:electron",
+    "desktop": "electron .",
+    "prebuild:mac": "npm run rebuild:electron",
+    "build:mac": "electron-builder --mac"
+  },
+  "engines": {
+    "node": ">=20 <=24"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.9.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "openai": "^4.86.1",
+    "qrcode": "^1.5.4",
+    "whatsapp-web.js": "github:pedroslopez/whatsapp-web.js#main"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.awayline.app",
+    "productName": "AwayLine",
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**/*",
+      "**/node_modules/puppeteer-core/**/*",
+      "**/node_modules/@puppeteer/browsers/**/*"
+    ],
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".env.example",
+        "to": ".env.example"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

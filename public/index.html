@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AwayLine</title>
+  <link rel="stylesheet" href="/style.css?v=18" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.07L2 22l4.93-1.37A9.96 9.96 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.61 0-3.12-.46-4.4-1.25l-.31-.19-2.93.81.78-2.86-.2-.32A7.96 7.96 0 0 1 4 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z"/></svg>
+        </div>
+        <div>
+          <h1>AwayLine</h1>
+          <p class="topbar-sub">WhatsApp while you're away</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="send-daily-quote-btn" class="quote-btn" title="Send daily motivation quote to all active chats">
+          Daily quote
+        </button>
+        <button type="button" id="global-pause-btn" class="pause-btn" title="Pause all auto-replies">
+          <span class="pause-icon">⏸</span>
+          <span id="pause-label">Pause all</span>
+        </button>
+        <button type="button" id="reconnect-btn" class="reconnect-btn hidden" title="Reconnect WhatsApp">Reconnect</button>
+        <div id="connection-status" class="status-badge">Checking...</div>
+        <button type="button" id="open-qr-btn" class="icon-btn hidden" title="Link WhatsApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h.01M18 14h.01M14 18h.01M18 18h.01"/></svg>
+        </button>
+        <button type="button" id="open-settings-btn" class="icon-btn" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Conversations</h2>
+          <div class="chat-filters" role="tablist" aria-label="Filter conversations">
+            <button type="button" class="filter-btn active" data-filter="all" role="tab">All <span id="count-all" class="filter-count">0</span></button>
+            <button type="button" class="filter-btn" data-filter="direct" role="tab">Chats <span id="count-direct" class="filter-count">0</span></button>
+            <button type="button" class="filter-btn" data-filter="groups" role="tab">Groups <span id="count-groups" class="filter-count">0</span></button>
+            <button type="button" class="filter-btn" data-filter="active" role="tab" title="Chats with auto-reply enabled">Active <span id="count-active" class="filter-count">0</span></button>
+          </div>
+        </div>
+        <div id="stats-bar" class="stats-bar">
+          <div class="stat"><span id="stat-active" class="stat-value">0</span><span class="stat-label">Active</span></div>
+          <div class="stat"><span id="stat-today" class="stat-value">0</span><span class="stat-label">Today</span></div>
+          <div class="stat"><span id="stat-total" class="stat-value">0</span><span class="stat-label">Replies</span></div>
+        </div>
+        <div class="sidebar-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" id="chat-search" placeholder="Search chats..." autocomplete="off" />
+          </div>
+          <button type="button" id="refresh-chats" class="icon-btn" title="Refresh chats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+        </div>
+        <div id="chats-list" class="chats-list">
+          <p class="empty-state">Loading chats...</p>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <div id="empty-main" class="empty-main">
+          <div class="empty-main-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h2>Select a chat</h2>
+          <p>Choose a conversation from the sidebar to view message history and manage auto-reply for that chat.</p>
+        </div>
+
+        <div id="chat-view" class="chat-view hidden">
+          <div class="chat-header">
+            <div class="chat-header-info">
+              <div id="chat-avatar" class="avatar">?</div>
+              <div>
+                <h2 id="chat-title">Chat</h2>
+                <p id="chat-subtitle" class="chat-subtitle">Auto-reply off</p>
+              </div>
+            </div>
+            <div class="chat-toggles">
+              <label class="auto-toggle" title="Toggle auto-reply">
+                <span class="auto-toggle-label">Auto-reply</span>
+                <input type="checkbox" id="chat-auto-toggle" />
+                <span class="toggle-slider"></span>
+              </label>
+              <label class="auto-toggle image-toggle" title="AI image replies (uses DALL-E, costs extra)">
+                <span class="auto-toggle-label">Image reply</span>
+                <input type="checkbox" id="chat-image-toggle" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+          <div id="chat-notes-panel" class="chat-notes-panel hidden">
+            <label>
+              Notes for AI
+              <textarea id="chat-notes" rows="2" placeholder="e.g. Close friend, prefers short replies, asked about meeting Friday..."></textarea>
+            </label>
+            <button type="button" id="save-chat-notes" class="secondary-btn">Save notes</button>
+            <span id="chat-notes-status" class="form-status"></span>
+          </div>
+          <div id="messages-list" class="messages-list">
+            <p class="empty-state">No auto-replies for this chat yet.</p>
+          </div>
+          <div class="chat-compose">
+            <button type="button" id="back-quick-btn" class="quick-msg-btn" title="Send a quick message that you're back">
+              I'm back
+            </button>
+            <button type="button" id="chat-quote-btn" class="quick-msg-btn quote-quick-btn" title="Send daily motivation quote to this chat">
+              Quote
+            </button>
+            <textarea id="reply-input" rows="1" placeholder="Type a message..." autocomplete="off"></textarea>
+            <button type="button" id="send-reply-btn" class="send-btn" title="Send message">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Settings panel -->
+  <div id="settings-overlay" class="overlay hidden" aria-hidden="true">
+    <div class="panel settings-panel" role="dialog" aria-labelledby="settings-title">
+      <div class="panel-header">
+        <h2 id="settings-title">Settings</h2>
+        <button type="button" id="close-settings-btn" class="icon-btn" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="panel-body">
+        <section class="settings-section">
+          <h3>Your profile</h3>
+          <p class="hint">The AI uses this to reply as you. Set at least your name before enabling auto-reply.</p>
+          <form id="profile-form">
+            <label>
+              Your name
+              <input type="text" id="profile-name" required placeholder="e.g. Mudasir" />
+            </label>
+            <label>
+              Assistant friend name
+              <input type="text" id="profile-assistant-name" placeholder="e.g. Sam, Alex, Riley" />
+            </label>
+            <p class="hint inline-hint">This friendly name introduces itself when you're away: "Mudasir is away, I'm Sam..."</p>
+            <label>
+              Role / Job
+              <input type="text" id="profile-role" placeholder="e.g. Software engineer" />
+            </label>
+            <label>
+              Tone
+              <select id="profile-tone">
+                <option value="friendly">Friendly</option>
+                <option value="professional">Professional</option>
+                <option value="casual">Casual</option>
+                <option value="brief">Brief</option>
+              </select>
+            </label>
+            <label>
+              About me
+              <textarea id="profile-about" rows="4" placeholder="Real facts only: hobbies, close friends' names, job details, how you usually reply... The AI will not invent details — add anything it should know here."></textarea>
+            </label>
+            <label>
+              Do not say
+              <textarea id="profile-do-not-say" rows="2" placeholder="Topics or phrases to avoid"></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit">Save profile</button>
+              <span id="profile-status" class="form-status"></span>
+            </div>
+          </form>
+        </section>
+        <section class="settings-section">
+          <h3>Learn from your replies</h3>
+          <p class="hint">Imports your real outgoing WhatsApp messages and builds a style guide so auto-replies sound like you — not generic AI.</p>
+          <form id="learn-style-form">
+            <label class="checkbox-row">
+              <input type="checkbox" id="learn-from-replies-enabled" checked />
+              Match my writing style in auto-replies
+            </label>
+            <div id="reply-style-preview-wrap" class="reply-style-preview-wrap hidden">
+              <label>Learned style</label>
+              <pre id="reply-style-preview" class="reply-style-preview"></pre>
+            </div>
+            <p id="reply-style-meta" class="hint"></p>
+            <div class="form-actions">
+              <button type="submit">Save</button>
+              <button type="button" id="refresh-style-btn" class="secondary-btn">Refresh style</button>
+              <span id="learn-style-status" class="form-status"></span>
+            </div>
+          </form>
+        </section>
+        <section class="settings-section">
+          <h3>Media & emojis</h3>
+          <p class="hint">Incoming photos and stickers are always understood via AI vision. <strong>Image reply generation</strong> (DALL-E) is off by default — enable it per chat using the <strong>Image reply</strong> toggle when you select a conversation. Emojis are matched naturally in text replies.</p>
+        </section>
+        <section class="settings-section">
+          <h3>Daily motivation quote</h3>
+          <p class="hint">Sends a motivational good-morning quote every day at 8:00 AM (your local time) to all chats with auto-reply enabled.</p>
+          <form id="daily-quote-form">
+            <label class="checkbox-row">
+              <input type="checkbox" id="daily-quote-enabled" checked />
+              Enable automatic daily quote at 8 AM
+            </label>
+            <div class="form-actions">
+              <button type="submit">Save</button>
+              <span id="daily-quote-status" class="form-status"></span>
+            </div>
+          </form>
+        </section>
+        <section class="settings-section">
+          <h3>Quiet hours</h3>
+          <p class="hint">No auto-replies during these hours (your local time).</p>
+          <form id="quiet-hours-form">
+            <label class="checkbox-row">
+              <input type="checkbox" id="quiet-hours-enabled" />
+              Enable quiet hours
+            </label>
+            <div class="time-row">
+              <label>
+                From
+                <input type="time" id="quiet-start" value="22:00" />
+              </label>
+              <label>
+                To
+                <input type="time" id="quiet-end" value="08:00" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit">Save quiet hours</button>
+              <span id="quiet-status" class="form-status"></span>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- QR modal -->
+  <div id="qr-overlay" class="overlay hidden" aria-hidden="true">
+    <div class="panel qr-panel" role="dialog" aria-labelledby="qr-title">
+      <div class="panel-header">
+        <h2 id="qr-title">Link WhatsApp</h2>
+        <button type="button" id="close-qr-btn" class="icon-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="panel-body qr-body">
+        <p>Scan with your phone: <strong>WhatsApp → Settings → Linked Devices → Link a Device</strong></p>
+        <img id="qr-image" alt="WhatsApp QR code" />
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=18"></script>
+</body>
+</html>
